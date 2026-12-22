@@ -1,0 +1,23 @@
+{
+  "name": "newyear-2027",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "dev:worker": "wrangler dev",
+    "deploy:worker": "wrangler deploy",
+    "register": "node scripts/register-command.mjs"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^2.5.0",
+    "@fontsource/big-shoulders-display": "^5.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  }
+}

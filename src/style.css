@@ -1,0 +1,219 @@
+:root {
+  --ink: #06161d;
+  --paper: #fbefd6;
+  --muted: #a9c0bf;
+  --jade: #5fcfa6;
+  --gold: #ffc65c;
+  --red: #ff5a45;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  position: relative;
+  overflow: hidden;
+  color: var(--paper);
+  background: linear-gradient(#06161d 0%, #0b2a33 55%, #1e4a4b 82%, #6d5a45 100%) var(--ink);
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#fireworks,
+.city {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+#fireworks {
+  inset: 0;
+  height: 100%;
+}
+
+.city {
+  bottom: 0;
+  height: 22vh;
+  fill: #041015;
+}
+
+#tower {
+  position: absolute;
+  right: 9vw;
+  bottom: 0;
+  height: 88vh;
+  aspect-ratio: 100 / 520;
+}
+
+#tower svg {
+  display: block;
+  height: 100%;
+}
+
+.seg {
+  fill: #0d3238;
+  stroke: #2b6a68;
+  stroke-width: 1;
+  transition: fill 0.25s, stroke 0.25s;
+}
+
+.seg .floors {
+  fill: none;
+  stroke: #3f8a80;
+}
+
+.seg.lit {
+  fill: var(--jade);
+  stroke: #d8fff0;
+}
+
+.seg.lit .floors {
+  stroke: #1d6b57;
+}
+
+[data-phase='celebrate'] .seg.lit {
+  fill: var(--gold);
+  stroke: #fff1d0;
+}
+
+[data-phase='celebrate'] .seg.lit .floors {
+  stroke: #a8691b;
+}
+
+main {
+  position: absolute;
+  inset: 0 26vw 0 7vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+h1 {
+  font-size: clamp(1rem, min(3vw, 6vh), 2.75rem);
+  font-weight: 500;
+}
+
+#units {
+  display: flex;
+  gap: 0.22em;
+  margin: 0.08em 0 0.16em;
+  font-size: min(13.5vw, 40vh);
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.digits,
+#big {
+  display: flex;
+  font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.digits > span,
+#big > span {
+  width: 0.5em;
+  text-align: center;
+}
+
+.label {
+  color: var(--muted);
+  font-size: max(0.13em, 0.8rem);
+}
+
+#big {
+  display: none;
+  font-size: min(30vw, 66vh);
+  line-height: 0.95;
+}
+
+[data-phase='final'] #big {
+  color: var(--red);
+}
+
+[data-phase='celebrate'] #big {
+  color: var(--gold);
+}
+
+:is([data-phase='final'], [data-phase='celebrate']) #units {
+  display: none;
+}
+
+:is([data-phase='final'], [data-phase='celebrate']) #big {
+  display: flex;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.5em;
+  color: var(--muted);
+  font-size: clamp(0.8rem, min(1.5vw, 3.4vh), 1.15rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* 直式畫面：文字在上，塔在下方置中 */
+@media (max-aspect-ratio: 1 / 1) {
+  main {
+    inset: max(9vh, env(safe-area-inset-top)) 5vw auto;
+    align-items: center;
+    text-align: center;
+  }
+
+  #units {
+    font-size: min(19vw, 22vh);
+  }
+
+  #big {
+    font-size: min(42vw, 34vh);
+  }
+
+  h1 {
+    font-size: clamp(1rem, 5vw, 2.25rem);
+  }
+
+  .meta {
+    justify-content: center;
+  }
+
+  #tower {
+    right: 50%;
+    height: 54vh;
+    transform: translateX(50%);
+  }
+}
+
+/* Discord 子母畫面等極小視窗：只留倒數 */
+@media (max-height: 240px) {
+  .meta {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg {
+    transition: none;
+  }
+}

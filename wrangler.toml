@@ -1,0 +1,10 @@
+name = "newyear-2027"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# 允許呼叫 /api/time 的前端來源，以逗號分隔（只有網域，不含 /123/）
+ALLOWED_ORIGINS = "https://ryanchiu623-wq.github.io"
+
+# DISCORD_PUBLIC_KEY 由 GitHub Actions 寫入為 Worker Secret，不放在這裡

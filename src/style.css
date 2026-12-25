@@ -5,7 +5,20 @@
   --jade: #5fcfa6;
   --gold: #ffc65c;
   --red: #ff5a45;
+  /* Discord 手機版會提供自己的安全區域，避開瀏海與活動控制列；其他環境用瀏覽器的值 */
+  --safe-top: var(--discord-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--discord-safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-left: var(--discord-safe-area-inset-left, env(safe-area-inset-left, 0px));
+  /* 可用寬度與可見高度的 1%：扣掉左右安全區域，並排除手機瀏覽器的網址列 */
+  --vw: calc((100vw - var(--safe-left) - var(--safe-right)) / 100);
+  --vh: 1vh;
   color-scheme: dark;
+}
+
+@supports (height: 1dvh) {
+  :root {
+    --vh: 1dvh;
+  }
 }
 
 * {
@@ -42,15 +55,15 @@ body {
 
 .city {
   bottom: 0;
-  height: 22vh;
+  height: calc(22 * var(--vh));
   fill: #041015;
 }
 
 #tower {
   position: absolute;
-  right: 9vw;
+  right: calc(9 * var(--vw) + var(--safe-right));
   bottom: 0;
-  height: 88vh;
+  height: calc(88 * var(--vh));
   aspect-ratio: 100 / 520;
 }
 
@@ -91,7 +104,7 @@ body {
 
 main {
   position: absolute;
-  inset: 0 26vw 0 7vw;
+  inset: var(--safe-top) calc(26 * var(--vw) + var(--safe-right)) 0 calc(7 * var(--vw) + var(--safe-left));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -99,7 +112,7 @@ main {
 }
 
 h1 {
-  font-size: clamp(1rem, min(3vw, 6vh), 2.75rem);
+  font-size: clamp(1rem, min(3 * var(--vw), 6 * var(--vh)), 2.75rem);
   font-weight: 500;
 }
 
@@ -107,7 +120,7 @@ h1 {
   display: flex;
   gap: 0.22em;
   margin: 0.08em 0 0.16em;
-  font-size: min(13.5vw, 40vh);
+  font-size: min(13.5 * var(--vw), 40 * var(--vh));
 }
 
 .unit {
@@ -137,7 +150,7 @@ h1 {
 
 #big {
   display: none;
-  font-size: min(30vw, 66vh);
+  font-size: min(30 * var(--vw), 66 * var(--vh));
   line-height: 0.95;
 }
 
@@ -162,7 +175,7 @@ h1 {
   flex-wrap: wrap;
   gap: 0.2em 1.5em;
   color: var(--muted);
-  font-size: clamp(0.8rem, min(1.5vw, 3.4vh), 1.15rem);
+  font-size: clamp(0.8rem, min(1.5 * var(--vw), 3.4 * var(--vh)), 1.15rem);
   font-variant-numeric: tabular-nums;
 }
 
@@ -177,21 +190,21 @@ h1 {
 /* 直式畫面：文字在上，塔在下方置中 */
 @media (max-aspect-ratio: 1 / 1) {
   main {
-    inset: max(9vh, env(safe-area-inset-top)) 5vw auto;
+    inset: max(9 * var(--vh), var(--safe-top) + 2 * var(--vh)) 5vw auto;
     align-items: center;
     text-align: center;
   }
 
   #units {
-    font-size: min(19vw, 22vh);
+    font-size: min(19 * var(--vw), 22 * var(--vh));
   }
 
   #big {
-    font-size: min(42vw, 34vh);
+    font-size: min(42 * var(--vw), 34 * var(--vh));
   }
 
   h1 {
-    font-size: clamp(1rem, 5vw, 2.25rem);
+    font-size: clamp(1rem, 5 * var(--vw), 2.25rem);
   }
 
   .meta {
@@ -200,13 +213,13 @@ h1 {
 
   #tower {
     right: 50%;
-    height: 54vh;
+    height: calc(54 * var(--vh));
     transform: translateX(50%);
   }
 }
 
 /* Discord 子母畫面等極小視窗：只留倒數 */
-@media (max-height: 240px) {
+@media (max-height: 240px), (max-width: 240px) {
   .meta {
     display: none;
   }

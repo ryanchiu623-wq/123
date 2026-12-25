@@ -33,6 +33,10 @@ npm run dev:worker   # Worker
 
 6. 把應用程式加入測試伺服器，執行 **Register Command**，然後在 Discord 輸入 `/newyear`。
 
+## 釘選按鈕
+
+有「管理伺服器」權限的人在頻道輸入 `/newyear-button`，會貼出「開啟跨年倒數」按鈕，再把那則訊息釘選即可。
+
 ## 安全
 
 Token 只放在 GitHub Secrets 或 Cloudflare Secret。`.env` 與 `.dev.vars` 已被 Git 忽略。

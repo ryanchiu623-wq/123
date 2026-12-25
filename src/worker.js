@@ -1,8 +1,21 @@
 const PING = 1;
 const APPLICATION_COMMAND = 2;
+const MESSAGE_COMPONENT = 3;
 const CHANNEL_MESSAGE = 4;
 const LAUNCH_ACTIVITY = 12;
 const EPHEMERAL = 64;
+const LAUNCH_BUTTON_ID = 'launch-newyear';
+
+// 可以釘選的公開訊息，按鈕沒有期限
+const launchButtonMessage = {
+  content: '**2027 跨年倒數**\n按下按鈕，一起倒數到台灣時間 2027 年 1 月 1 日 00:00。',
+  components: [
+    {
+      type: 1,
+      components: [{ type: 2, style: 1, label: '開啟跨年倒數', custom_id: LAUNCH_BUTTON_ID }],
+    },
+  ],
+};
 
 const json = (body, status = 200, headers = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -45,6 +58,12 @@ async function handleInteraction(request, env) {
   const interaction = JSON.parse(body);
   if (interaction.type === PING) return json({ type: PING });
   if (interaction.type === APPLICATION_COMMAND && interaction.data?.name === 'newyear') {
+    return json({ type: LAUNCH_ACTIVITY });
+  }
+  if (interaction.type === APPLICATION_COMMAND && interaction.data?.name === 'newyear-button') {
+    return json({ type: CHANNEL_MESSAGE, data: launchButtonMessage });
+  }
+  if (interaction.type === MESSAGE_COMPONENT && interaction.data?.custom_id === LAUNCH_BUTTON_ID) {
     return json({ type: LAUNCH_ACTIVITY });
   }
   return json({ type: CHANNEL_MESSAGE, data: { content: '不支援這個指令。', flags: EPHEMERAL } });

@@ -61,3 +61,17 @@ test('未知路徑與錯誤方法', async () => {
   assert.equal((await call('/nope')).status, 404);
   assert.equal((await call('/interactions')).status, 405);
 });
+
+test('/newyear-button 貼出公開按鈕，按下後開啟 Activity', async () => {
+  const posted = await (await interact({ type: 2, data: { name: 'newyear-button' } })).json();
+  assert.equal(posted.type, 4);
+  assert.equal(posted.data.flags, undefined);
+  const button = posted.data.components[0].components[0];
+  const pressed = await interact({ type: 3, data: { custom_id: button.custom_id, component_type: 2 } });
+  assert.deepEqual(await pressed.json(), { type: 12 });
+});
+
+test('不認得的按鈕不會開啟 Activity', async () => {
+  const res = await interact({ type: 3, data: { custom_id: 'other', component_type: 2 } });
+  assert.equal((await res.json()).type, 4);
+});

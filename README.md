@@ -37,6 +37,17 @@ npm run dev:worker   # Worker
 
 有「管理伺服器」權限的人在頻道輸入 `/newyear-button`，會貼出「開啟跨年倒數」按鈕，再把那則訊息釘選即可。
 
+## YouTube 直播
+
+改 `public/live.json`，推送後約 30 秒上線，已經開著網頁的人幾分鐘內也會換過去：
+
+- `youtube`：影片或直播網址，不能用頻道網址。留空就關閉這個功能。
+- `title`：按鈕上的名稱。
+- `from`、`until`：自動展開與結束的時間。`from` 之前觀眾可以自己按按鈕打開。
+
+網頁版會直接嵌入播放器，預設靜音。Discord 的 CSP 不允許嵌入 YouTube，所以 Activity 內是開啟 YouTube 的按鈕。
+有些影片的擁有者不允許嵌入，換網址後請用 `?preview=15` 確認播得出來。
+
 ## 安全
 
 Token 只放在 GitHub Secrets 或 Cloudflare Secret。`.env` 與 `.dev.vars` 已被 Git 忽略。

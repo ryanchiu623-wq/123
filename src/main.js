@@ -3,6 +3,7 @@ import './style.css';
 import { createClock } from './clock.js';
 import { FINAL_SECONDS, TARGET_MS, getState, msToNextTick } from './countdown.js';
 import { createFireworks } from './fireworks.js';
+import { createPlayer, getLiveMode, parseVideoId, watchUrl } from './live.js';
 import { mountTower } from './tower.js';
 
 const RESYNC_MS = 5 * 60 * 1000;
@@ -38,6 +39,7 @@ const now = () => (previewShift === null ? clock.now() : Date.now() + previewShi
 
 const fireworks = createFireworks($('fireworks'));
 const lightTower = mountTower($('tower'));
+const player = createPlayer($('player'));
 const timeFormat = new Intl.DateTimeFormat('zh-TW', {
   timeZone: 'Asia/Taipei',
   year: 'numeric', month: '2-digit', day: '2-digit',
@@ -56,6 +58,40 @@ function setDigits(el, text) {
       return span;
     }),
   );
+}
+
+let live = {};
+let liveMode = 'off';
+let liveKey = '';
+let liveChoice;
+
+async function loadLive() {
+  try {
+    const res = await fetch('./live.json', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const config = await res.json();
+    live = { ...config, id: parseVideoId(config.youtube) };
+  } catch (error) {
+    // 沿用上次讀到的設定；直播出問題不能影響倒數
+    console.error('live.json:', error);
+  }
+}
+
+function renderLive(current) {
+  // Discord 的 CSP 不允許嵌入 YouTube，在 Activity 內只放開啟 YouTube 的按鈕
+  liveMode = getLiveMode(live, current, inDiscord ? 'closed' : liveChoice);
+  const title = live.title || '直播';
+  const key = [liveMode, live.id, title].join();
+  if (key !== liveKey) {
+    liveKey = key;
+    document.body.dataset.live = liveMode;
+    $('live').hidden = liveMode === 'off';
+    $('live-button').textContent =
+      liveMode === 'open' ? '隱藏直播' : inDiscord ? `在 YouTube 看${title}` : `看${title}`;
+    if (liveMode === 'open') player.show(live.id, title);
+    else player.hide();
+  }
+  if (liveMode === 'open' && current >= Date.parse(live.from)) player.nudge(live.id, title);
 }
 
 let phase = null;
@@ -93,6 +129,7 @@ function render() {
   }
 
   $('clock').textContent = timeFormat.format(current);
+  renderLive(current);
   // 多等幾毫秒，避免計時器提早觸發而停在同一秒
   timer = setTimeout(render, msToNextTick(current) + 4);
 }
@@ -100,6 +137,7 @@ function render() {
 let syncTimer;
 async function sync() {
   clearTimeout(syncTimer);
+  loadLive().then(render); // 不等它，校時優先
   const ok = await clock.sync();
   $('sync').textContent =
     previewShift !== null ? '預覽模式'
@@ -118,7 +156,9 @@ async function connectDiscord() {
   if (!params.has('frame_id')) return;
   if (!clientId) return console.error('VITE_DISCORD_CLIENT_ID is not set');
   const { DiscordSDK } = await import('@discord/embedded-app-sdk');
-  await new DiscordSDK(clientId).ready();
+  const sdk = new DiscordSDK(clientId);
+  await sdk.ready();
+  return sdk;
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -128,6 +168,17 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+const discord = connectDiscord().catch((error) => console.error('Discord SDK:', error));
+
+$('live-button').addEventListener('click', async () => {
+  if (!inDiscord) {
+    liveChoice = liveMode === 'open' ? 'closed' : 'open';
+    render();
+    return;
+  }
+  const sdk = await discord;
+  await sdk?.commands.openExternalLink({ url: watchUrl(live.id) });
+});
+
 render();
 sync();
-connectDiscord().catch((error) => console.error('Discord SDK:', error));

@@ -25,6 +25,13 @@
       </div>
       <p id="big" aria-hidden="true"></p>
       <p class="meta"><span>台灣時間 <time id="clock"></time></span><span id="sync">校時中</span></p>
+      <section id="live" aria-label="直播" hidden>
+        <div id="player"></div>
+        <div class="live-bar">
+          <button id="live-button" type="button"></button>
+          <span class="live-note">直播會慢幾秒到幾十秒，請以倒數為準</span>
+        </div>
+      </section>
     </main>
     <p id="announce" class="sr-only" aria-live="assertive"></p>
   </body>

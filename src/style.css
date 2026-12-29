@@ -179,6 +179,84 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+#live {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.9rem;
+}
+
+#live[hidden],
+#player:empty,
+[data-live='closed'] .live-note {
+  display: none;
+}
+
+/* YouTube 規定播放器至少 200 × 200 */
+#player {
+  width: min(100%, (74 * var(--vh) - var(--safe-top) - 10rem) * 16 / 9);
+  min-width: 200px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+#player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  color: var(--muted);
+  font-size: clamp(0.8rem, min(1.5 * var(--vw), 3.4 * var(--vh)), 1.15rem);
+}
+
+#live-button {
+  min-height: 2.5rem;
+  padding: 0 1.1em;
+  border: 1px solid #3f8a80;
+  border-radius: 999px;
+  color: var(--paper);
+  background: #0b2a33;
+  font: inherit;
+  cursor: pointer;
+}
+
+#live-button:hover {
+  border-color: var(--jade);
+}
+
+#live-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 直播展開時倒數縮小，兩種數字共用同一個高度，換到最後 10 秒時影片才不會跳動 */
+[data-live='open'] {
+  --row: min(11 * var(--vw), 20 * var(--vh));
+}
+
+[data-live='open'] :is(#units, #big) {
+  align-items: center;
+  height: var(--row);
+  margin: 0;
+}
+
+[data-live='open'] #units {
+  font-size: calc(0.7 * var(--row));
+}
+
+[data-live='open'] #big {
+  font-size: var(--row);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -216,11 +294,94 @@ h1 {
     height: calc(54 * var(--vh));
     transform: translateX(50%);
   }
+
+  #live {
+    align-items: center;
+  }
+
+  .live-bar {
+    justify-content: center;
+  }
+
+  [data-live='open'] {
+    --row: min(30 * var(--vw), 19 * var(--vh));
+    --player-height: max(200px, min(50.6 * var(--vw), 45 * var(--vh)));
+  }
+
+  [data-live='open'] #units {
+    font-size: min(0.7 * var(--row), 19 * var(--vw));
+  }
+
+  [data-live='open'] #player {
+    width: min(100%, var(--player-height) * 16 / 9);
+  }
+
+  /* 塔只用影片下方剩下的空間，不到 70px 就不畫 */
+  [data-live='open'] #tower {
+    --rest: calc(
+      100 * var(--vh) - max(9 * var(--vh), var(--safe-top) + 2 * var(--vh)) - var(--row) - var(--player-height) -
+        7.5 * var(--vw) - 7rem
+    );
+    height: clamp(0px, (var(--rest) - 70px) * 999, var(--rest));
+  }
+}
+
+/* 直播按鈕佔了位置，塔要讓出空間；子母畫面沒有按鈕，不用讓 */
+@media (max-aspect-ratio: 1 / 1) and (min-width: 241px) {
+  [data-live='closed'] #tower {
+    height: min(
+      47 * var(--vh),
+      100 * var(--vh) - max(9 * var(--vh), var(--safe-top) + 2 * var(--vh)) - min(42 * var(--vw), 34 * var(--vh)) -
+        7.5 * var(--vw) - 6rem
+    );
+  }
+}
+
+/* 手機橫放高度不夠上下排，改成左邊倒數、右邊影片 */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 540px) {
+  [data-live='open'] {
+    --row: min(10 * var(--vw), 30 * var(--vh));
+  }
+
+  [data-live='open'] main {
+    right: calc(3 * var(--vw) + var(--safe-right));
+    left: calc(3 * var(--vw) + var(--safe-left));
+    display: grid;
+    grid-template: 1fr auto auto auto 1fr / 1fr auto;
+    column-gap: calc(3 * var(--vw));
+  }
+
+  [data-live='open'] h1 {
+    grid-row: 2;
+  }
+
+  [data-live='open'] :is(#units, #big) {
+    grid-row: 3;
+  }
+
+  [data-live='open'] .meta {
+    grid-row: 4;
+  }
+
+  [data-live='open'] #live {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  [data-live='open'] #player {
+    width: min(54 * var(--vw), (100 * var(--vh) - var(--safe-top) - 5rem) * 16 / 9);
+  }
+
+  [data-live='open'] #tower {
+    display: none;
+  }
 }
 
 /* Discord 子母畫面等極小視窗：只留倒數 */
 @media (max-height: 240px), (max-width: 240px) {
-  .meta {
+  .meta,
+  #live {
     display: none;
   }
 }

@@ -6,8 +6,10 @@ workers_dev = true
 [vars]
 # 允許呼叫 /api/time 與聊天室的前端來源，以逗號分隔（只有網域，不含 /123/）
 ALLOWED_ORIGINS = "https://ryanchiu623-wq.github.io"
-# 聊天室到這個時間自動關閉並清空
+# 到這個時間聊天室自動關閉，訊息、公告和管理員名單全部清除
 CHAT_CLOSES_AT = "2027-01-01T12:00:00+08:00"
+# 前端網址，管理員登入連結會用到
+SITE_URL = "https://ryanchiu623-wq.github.io/123/"
 
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
@@ -17,4 +19,4 @@ class_name = "ChatRoom"
 tag = "v1"
 new_sqlite_classes = ["ChatRoom"]
 
-# DISCORD_PUBLIC_KEY 由 GitHub Actions 寫入為 Worker Secret，不放在這裡
+# DISCORD_PUBLIC_KEY 與 DISCORD_OWNER_ID 由 GitHub Actions 寫入為 Worker Secret，不放在這裡

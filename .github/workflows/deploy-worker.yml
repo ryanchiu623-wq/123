@@ -6,6 +6,9 @@ on:
     paths:
       - src/worker.js
       - src/chat-room.js
+      - src/admins.js
+      - src/live.js
+      - scripts/owner-id.mjs
       - wrangler.toml
       - package-lock.json
       - .github/workflows/deploy-worker.yml
@@ -39,3 +42,9 @@ jobs:
         run: |
           test -n "$DISCORD_PUBLIC_KEY" || { echo "::error::DISCORD_PUBLIC_KEY secret is missing"; exit 1; }
           printf '%s' "$DISCORD_PUBLIC_KEY" | npx wrangler secret put DISCORD_PUBLIC_KEY
+      - name: Set DISCORD_OWNER_ID
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+        run: |
+          OWNER_ID=$(node scripts/owner-id.mjs)
+          printf '%s' "$OWNER_ID" | npx wrangler secret put DISCORD_OWNER_ID

@@ -9,7 +9,6 @@ const CHANNEL_MESSAGE = 4;
 const LAUNCH_ACTIVITY = 12;
 const EPHEMERAL = 64;
 const LAUNCH_BUTTON_ID = 'launch-newyear';
-const CHAT_REPLIES = { clear: '聊天室已清空。', close: '聊天室已關閉。', open: '聊天室已開啟。' };
 const ACTIVITY_ORIGIN = /^https:\/\/\d+\.discordsays\.com$/;
 
 // 可以釘選的公開訊息，按鈕沒有期限
@@ -65,16 +64,19 @@ async function verifySignature(request, body, publicKeyHex) {
   return crypto.subtle.verify('Ed25519', key, signature, new TextEncoder().encode(timestamp + body));
 }
 
-const privateReply = (content) => json({ type: CHANNEL_MESSAGE, data: { content, flags: EPHEMERAL } });
+const privateReply = (data) =>
+  json({ type: CHANNEL_MESSAGE, data: { ...data, flags: EPHEMERAL, allowed_mentions: { parse: [] } } });
 
-async function moderateChat(interaction, env) {
-  // 任何人都能把這個應用加進自己的伺服器，所以不看伺服器權限，只認應用程式擁有者。
-  // 擁有者 ID 由 register-command.mjs 寫在選項值裡
-  const [action, ownerId] = interaction.data.options[0].value.split(':');
-  const user = interaction.member?.user ?? interaction.user;
-  if (user.id !== ownerId) return privateReply('只有這個應用程式的擁有者可以管理聊天室。');
-  const { open } = await (await chatRoom(env).fetch(`https://chat/${action}`, { method: 'POST' })).json();
-  return privateReply(action === 'open' && !open ? '已經過了結束時間，聊天室開不了。' : CHAT_REPLIES[action]);
+const person = ({ id, username, global_name }) => ({ id, name: global_name ?? username });
+
+// 誰能做什麼由房間判斷，這裡只負責轉交已經驗過簽章的指令
+async function runCommand(interaction, env, name, target) {
+  const { user } = interaction.member ?? interaction;
+  const res = await chatRoom(env).fetch('https://chat/command', {
+    method: 'POST',
+    body: JSON.stringify({ name, user: person(user), target: target && person(target) }),
+  });
+  return privateReply(await res.json());
 }
 
 async function handleInteraction(request, env) {
@@ -98,12 +100,16 @@ async function handleInteraction(request, env) {
     return json({ type: CHANNEL_MESSAGE, data: launchButtonMessage });
   }
   if (interaction.type === APPLICATION_COMMAND && interaction.data?.name === 'newyear-chat') {
-    return moderateChat(interaction, env);
+    return runCommand(interaction, env, interaction.data.options[0].value);
+  }
+  if (interaction.type === APPLICATION_COMMAND && interaction.data?.name === 'newyear-admin') {
+    const [{ name, options }] = interaction.data.options;
+    return runCommand(interaction, env, name, interaction.data.resolved?.users[options?.[0]?.value]);
   }
   if (interaction.type === MESSAGE_COMPONENT && interaction.data?.custom_id === LAUNCH_BUTTON_ID) {
     return json({ type: LAUNCH_ACTIVITY });
   }
-  return privateReply('不支援這個指令。');
+  return privateReply({ content: '不支援這個指令。' });
 }
 
 export default {

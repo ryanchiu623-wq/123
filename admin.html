@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#06161d" />
+    <title>管理員｜2027 跨年倒數</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306161d'/%3E%3Cpath d='M16 4v5M11 10h10l-2 6h-6zM10 17h12l-2 9h-8z' stroke='%235fcfa6' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/admin.js"></script>
+  </head>
+  <body data-state="connecting">
+    <p id="connecting">登入中…</p>
+
+    <section id="login">
+      <h1>管理員登入</h1>
+      <p>在 Discord 輸入 <code>/newyear-admin login</code>，會私下給你登入連結。</p>
+      <p id="login-note" role="alert"></p>
+    </section>
+
+    <main id="panel">
+      <header>
+        <h1>倒數頁管理</h1>
+        <p id="who"></p>
+        <a class="button" href="./" target="_blank">看倒數頁</a>
+        <button id="logout" type="button">登出</button>
+      </header>
+
+      <section id="chat">
+        <div class="title">
+          <h2>聊天室</h2>
+          <p id="chat-state"></p>
+          <button id="toggle-chat" type="button"></button>
+          <button id="clear" class="danger" type="button">清空訊息</button>
+        </div>
+        <ol id="messages" tabindex="0" aria-label="訊息"></ol>
+        <div id="muted-block">
+          <h3>禁言名單</h3>
+          <ul id="muted"></ul>
+        </div>
+      </section>
+
+      <div class="settings">
+        <form id="announce">
+          <h2>公告</h2>
+          <label>顯示在所有人頁面最上方的一行字
+            <input name="text" maxlength="40" autocomplete="off" required />
+          </label>
+          <p id="announce-state" class="hint"></p>
+          <div class="actions">
+            <button class="primary" type="submit">發布</button>
+            <button id="withdraw" type="button">撤下公告</button>
+          </div>
+        </form>
+
+        <form id="live">
+          <h2>直播影片</h2>
+          <label>YouTube 網址
+            <input name="youtube" type="url" autocomplete="off" />
+          </label>
+          <p id="live-hint" class="hint"></p>
+          <div id="preview"></div>
+          <label>按鈕上的名稱
+            <input name="title" maxlength="20" autocomplete="off" />
+          </label>
+          <div class="pair">
+            <label>自動展開
+              <input name="from" type="datetime-local" required />
+            </label>
+            <label>結束
+              <input name="until" type="datetime-local" required />
+            </label>
+          </div>
+          <p class="hint">都是台灣時間。</p>
+          <div class="actions">
+            <button class="primary" type="submit">儲存</button>
+            <button id="restore" type="button">恢復預設</button>
+          </div>
+        </form>
+
+        <section>
+          <h2>管理員</h2>
+          <ul id="friends"></ul>
+          <p id="friends-hint" class="hint"></p>
+        </section>
+      </div>
+    </main>
+
+    <p id="toast" role="status"></p>
+  </body>
+</html>

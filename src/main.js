@@ -1,5 +1,6 @@
 import '@fontsource/big-shoulders-display/latin-700';
 import './style.css';
+import { apiBase, inDiscord, roomUrl } from './api.js';
 import { createChat } from './chat.js';
 import { createClock } from './clock.js';
 import { FINAL_SECONDS, TARGET_MS, getState, msToNextTick } from './countdown.js';
@@ -12,14 +13,9 @@ const RETRY_MS = 15 * 1000;
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const inDiscord = location.hostname.endsWith('.discordsays.com');
-
-// Discord 的 CSP 只允許經 URL Mapping 連外，所以在 Activity 內走同源的 /api；
-// 其他環境用建置時設定的 Worker 網址。
-const apiBase = inDiscord ? '' : import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
 
 async function fetchTime() {
-  if (apiBase === undefined || (!inDiscord && !apiBase)) throw new Error('API base URL not set');
+  if (!apiBase) throw new Error('API base URL not set');
   const res = await fetch(`${apiBase}/api/time`, {
     cache: 'no-store',
     signal: AbortSignal.timeout(5000),
@@ -61,17 +57,24 @@ function setDigits(el, text) {
   );
 }
 
+let settings = {}; // live.json
+let override = null; // 管理員在線上改的直播設定，優先於 live.json
 let live = {};
 let liveMode = 'off';
 let liveKey = '';
 let liveChoice;
 
+function updateLive() {
+  const source = override ?? settings;
+  live = { ...source, id: parseVideoId(source.youtube) };
+}
+
 async function loadLive() {
   try {
     const res = await fetch('./live.json', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const config = await res.json();
-    live = { ...config, id: parseVideoId(config.youtube) };
+    settings = await res.json();
+    updateLive();
   } catch (error) {
     // 沿用上次讀到的設定；直播出問題不能影響倒數
     console.error('live.json:', error);
@@ -94,13 +97,26 @@ function renderLive(current) {
   if (liveMode === 'open' && current >= Date.parse(live.from)) player.nudge(live.id, title);
 }
 
+// 公告列的高度算進上方的安全區域，其他東西就會自動往下讓
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--notice', `${Math.ceil($('notice').getBoundingClientRect().height)}px`);
+}).observe($('notice'));
+
+function applyRoom(room) {
+  override = room.live;
+  $('notice').textContent = room.announcement;
+  $('notice').hidden = !room.announcement;
+  updateLive();
+  render();
+}
+
 let chat;
 
 // 聊天室出錯只記錄下來，不能影響倒數
 function updateChat() {
   try {
-    if (live.chat) chat ??= createChat(`${(apiBase || location.origin).replace(/^http/, 'ws')}/api/chat`);
-    chat?.setEnabled(Boolean(live.chat));
+    if (settings.chat) chat ??= createChat(roomUrl, { onRoom: applyRoom });
+    chat?.setEnabled(Boolean(settings.chat));
   } catch (error) {
     console.error('chat:', error);
   }

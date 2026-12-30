@@ -45,6 +45,8 @@ npm run dev:worker   # Worker
 - `title`：按鈕上的名稱。
 - `from`、`until`：自動展開與結束的時間。`from` 之前觀眾可以自己按按鈕打開。
 
+跨年當晚要臨時換影片，用管理員頁面比較快，開著的頁面會馬上換過去。
+
 網頁版會直接嵌入播放器，預設靜音。Discord 的 CSP 不允許嵌入 YouTube，所以 Activity 內是開啟 YouTube 的按鈕。
 有些影片的擁有者不允許嵌入，換網址後請用 `?preview=15` 確認播得出來。
 
@@ -53,11 +55,22 @@ npm run dev:worker   # Worker
 網頁和 Activity 共用同一間聊天室，不用登入，有網址的人都看得到、都能說話。
 每人兩秒一則、100 字以內，不能傳網址，只保留最近 50 則。
 
-- 管理：在 Discord 輸入 `/newyear-chat`，可以清空、關閉或開啟，頁面會立刻跟著變。只有應用程式擁有者能用。
 - 自動結束：時間到會關閉並刪除所有訊息，時間在 `wrangler.toml` 的 `CHAT_CLOSES_AT`。
 - 整個拿掉：把 `public/live.json` 的 `chat` 改成 `false`。
 
 訊息存在 Cloudflare Durable Object，在免費方案的額度內。連不上聊天室時頁面不會顯示它，倒數不受影響。
+
+## 管理員頁面
+
+`https://ryanchiu623-wq.github.io/123/admin.html`，和倒數頁分開。可以刪除單則訊息、禁言、清空或關閉聊天室、發公告、換直播影片。
+
+- 登入：在 Discord 輸入 `/newyear-admin login`，會私下拿到登入連結，10 分鐘內有效、只能用一次。登入後瀏覽器會記住，按「登出」才失效。
+- 擁有者是 Discord 應用程式的擁有者。部署時由 `scripts/owner-id.mjs` 查出來寫進 Worker，不用另外設定。
+- 讓朋友當管理員：擁有者輸入 `/newyear-admin add` 選人，用 `/newyear-admin remove` 或管理員頁面移除，移除後他會立刻被登出。
+- 只想快速清空、關閉或開啟聊天室，也可以直接輸入 `/newyear-chat`。
+
+禁言認的是瀏覽器，對方換一個瀏覽器或用無痕視窗就能再進來；擋不住時請先關閉聊天室。
+公告、直播設定和管理員名單會在 `CHAT_CLOSES_AT` 一起清除，之後直播回到 `public/live.json` 的設定。
 
 ## 安全
 

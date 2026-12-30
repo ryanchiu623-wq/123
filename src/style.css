@@ -1,27 +1,25 @@
+@import './theme.css';
+
 :root {
-  --ink: #06161d;
-  --paper: #fbefd6;
-  --muted: #a9c0bf;
-  --jade: #5fcfa6;
-  --gold: #ffc65c;
-  --red: #ff5a45;
   /* Discord 手機版會提供自己的安全區域，避開瀏海與活動控制列；其他環境用瀏覽器的值 */
-  --safe-top: var(--discord-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --edge-top: var(--discord-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --notice: 0px; /* 公告列的高度，由 main.js 量出來 */
+  --safe-top: max(var(--edge-top), var(--notice));
   --edge-right: var(--discord-safe-area-inset-right, env(safe-area-inset-right, 0px));
   --edge-bottom: var(--discord-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   /* 聊天室開在右側時佔用的寬度，算進右邊的安全區域，其他東西就會自動往左讓 */
   --chat-width: 0px;
   --safe-right: calc(var(--edge-right) + var(--chat-width));
   --safe-left: var(--discord-safe-area-inset-left, env(safe-area-inset-left, 0px));
-  /* 可用寬度與可見高度的 1%：扣掉左右安全區域，並排除手機瀏覽器的網址列 */
+  /* 可用寬度與高度的 1%：扣掉左右安全區域和公告列，並排除手機瀏覽器的網址列 */
   --vw: calc((100vw - var(--safe-left) - var(--safe-right)) / 100);
-  --vh: 1vh;
+  --vh: calc((100vh - var(--safe-top) + var(--edge-top)) / 100);
   color-scheme: dark;
 }
 
 @supports (height: 1dvh) {
   :root {
-    --vh: 1dvh;
+    --vh: calc((100dvh - var(--safe-top) + var(--edge-top)) / 100);
   }
 }
 
@@ -228,10 +226,10 @@ h1 {
 #chat button {
   min-height: 2.5rem;
   padding: 0 1.1em;
-  border: 1px solid #3f8a80;
+  border: 1px solid var(--field-line);
   border-radius: 999px;
   color: var(--paper);
-  background: #0b2a33;
+  background: var(--field);
   font: inherit;
   cursor: pointer;
 }
@@ -326,10 +324,10 @@ h1 {
   min-width: 0;
   height: 2.75rem;
   padding: 0 1em;
-  border: 1px solid #3f8a80;
+  border: 1px solid var(--field-line);
   border-radius: 999px;
   color: var(--paper);
-  background: #0b2a33;
+  background: var(--field);
   font: inherit;
 }
 
@@ -354,6 +352,18 @@ h1 {
 
 [data-live='open'] #big {
   font-size: var(--row);
+}
+
+#notice {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: calc(var(--edge-top) + 0.4rem) calc(var(--edge-right) + 1rem) 0.4rem calc(var(--safe-left) + 1rem);
+  color: #241803;
+  background: var(--gold);
+  font-size: clamp(0.9rem, 1.4vw, 1.15rem);
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .sr-only {
@@ -497,7 +507,7 @@ h1 {
     inset: 0 0 0 auto;
     width: calc(var(--chat-width) + var(--edge-right));
     padding: var(--safe-top) var(--edge-right) 0 0;
-    border-left: 1px solid #2b6a68;
+    border-left: 1px solid var(--line);
   }
 
   /* 欄位窄，暱稱自己一行，輸入框才夠寬 */
@@ -536,7 +546,7 @@ h1 {
     width: auto;
     margin-top: 0.5rem;
     padding: 0;
-    border: 1px solid #2b6a68;
+    border: 1px solid var(--line);
     border-bottom: 0;
   }
 }
@@ -579,7 +589,7 @@ h1 {
     align-self: stretch;
     min-height: 0;
     margin: 0.75rem -5vw 0;
-    border-top: 1px solid #2b6a68;
+    border-top: 1px solid var(--line);
   }
 
   [data-chat='open'] :is(#tower, .live-note) {
@@ -594,14 +604,29 @@ h1 {
   }
 }
 
+/* 小手機同時開著影片和聊天室，只留倒數的數字 */
+@media (max-width: 480px) and (max-height: 640px) {
+  [data-live='open'][data-chat='open'] :is(h1, .meta) {
+    display: none;
+  }
+}
+
+/* 鍵盤彈出後只剩一點高度，留給倒數和聊天室 */
 @media (max-width: 480px) and (min-height: 241px) and (max-height: 400px) {
-  [data-chat='open'] :is(h1, .meta) {
+  [data-chat='open'] :is(#notice, h1, .meta) {
+    display: none;
+  }
+}
+
+@media (max-height: 340px) {
+  .live-note {
     display: none;
   }
 }
 
 /* Discord 子母畫面等極小視窗：只留倒數 */
 @media (max-height: 240px), (max-width: 240px) {
+  #notice,
   .meta,
   #live {
     display: none;

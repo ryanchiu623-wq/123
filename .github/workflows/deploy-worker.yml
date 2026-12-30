@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - src/worker.js
+      - src/chat-room.js
       - wrangler.toml
       - package-lock.json
       - .github/workflows/deploy-worker.yml

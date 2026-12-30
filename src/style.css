@@ -7,7 +7,11 @@
   --red: #ff5a45;
   /* Discord 手機版會提供自己的安全區域，避開瀏海與活動控制列；其他環境用瀏覽器的值 */
   --safe-top: var(--discord-safe-area-inset-top, env(safe-area-inset-top, 0px));
-  --safe-right: var(--discord-safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --edge-right: var(--discord-safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --edge-bottom: var(--discord-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* 聊天室開在右側時佔用的寬度，算進右邊的安全區域，其他東西就會自動往左讓 */
+  --chat-width: 0px;
+  --safe-right: calc(var(--edge-right) + var(--chat-width));
   --safe-left: var(--discord-safe-area-inset-left, env(safe-area-inset-left, 0px));
   /* 可用寬度與可見高度的 1%：扣掉左右安全區域，並排除手機瀏覽器的網址列 */
   --vw: calc((100vw - var(--safe-left) - var(--safe-right)) / 100);
@@ -187,9 +191,11 @@ h1 {
   margin-top: 0.9rem;
 }
 
-#live[hidden],
 #player:empty,
-[data-live='closed'] .live-note {
+[data-live='off'] #live-button,
+[data-chat='off'] #chat-button,
+[data-live='off'][data-chat='off'] #live,
+:root:not([data-live='open']) .live-note {
   display: none;
 }
 
@@ -218,7 +224,8 @@ h1 {
   font-size: clamp(0.8rem, min(1.5 * var(--vw), 3.4 * var(--vh)), 1.15rem);
 }
 
-#live-button {
+.live-bar button,
+#chat button {
   min-height: 2.5rem;
   padding: 0 1.1em;
   border: 1px solid #3f8a80;
@@ -229,13 +236,105 @@ h1 {
   cursor: pointer;
 }
 
-#live-button:hover {
+.live-bar button:hover,
+#chat button:hover {
   border-color: var(--jade);
 }
 
-#live-button:focus-visible {
+:is(.live-bar button, #chat button, #chat-input, #chat-log):focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+#chat {
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  background: rgb(4 16 21 / 85%);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+[data-chat='open'] #chat {
+  display: flex;
+}
+
+#chat-log {
+  min-height: 0;
+  padding: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.45;
+}
+
+#chat-log:empty::before {
+  content: '還沒有訊息，先打聲招呼吧';
+  color: var(--muted);
+}
+
+#chat-log p {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+#chat-log p + p {
+  margin-top: 0.35rem;
+}
+
+#chat-log b {
+  color: var(--jade);
+  font-weight: 500;
+}
+
+#chat-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem calc(0.75rem + var(--edge-bottom));
+}
+
+#chat-note {
+  flex: 1 0 100%;
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
+#chat-note:empty {
+  display: none;
+}
+
+#chat button {
+  min-height: 2.75rem;
+}
+
+#chat #chat-name {
+  max-width: 5.5em;
+  padding: 0;
+  overflow: hidden;
+  border-color: transparent;
+  color: var(--jade);
+  background: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 字級至少 16px，iOS 點輸入框時才不會放大整個頁面 */
+#chat-input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 1em;
+  border: 1px solid #3f8a80;
+  border-radius: 999px;
+  color: var(--paper);
+  background: #0b2a33;
+  font: inherit;
+}
+
+#chat-input::placeholder {
+  color: var(--muted);
 }
 
 /* 直播展開時倒數縮小，兩種數字共用同一個高度，換到最後 10 秒時影片才不會跳動 */
@@ -328,12 +427,20 @@ h1 {
 
 /* 直播按鈕佔了位置，塔要讓出空間；子母畫面沒有按鈕，不用讓 */
 @media (max-aspect-ratio: 1 / 1) and (min-width: 241px) {
-  [data-live='closed'] #tower {
+  [data-live='closed'] #tower,
+  [data-live='off'][data-chat='closed'] #tower {
     height: min(
       47 * var(--vh),
       100 * var(--vh) - max(9 * var(--vh), var(--safe-top) + 2 * var(--vh)) - min(42 * var(--vw), 34 * var(--vh)) -
-        7.5 * var(--vw) - 6rem
+        7.5 * var(--vw) - var(--buttons, 6rem)
     );
+  }
+}
+
+/* 窄到兩個按鈕要折成兩行 */
+@media (max-width: 345px) {
+  [data-chat='closed'] {
+    --buttons: 9rem;
   }
 }
 
@@ -341,6 +448,7 @@ h1 {
 @media (min-aspect-ratio: 1 / 1) and (max-height: 540px) {
   [data-live='open'] {
     --row: min(10 * var(--vw), 30 * var(--vh));
+    --player-width: min(54 * var(--vw), (100 * var(--vh) - var(--safe-top) - 5rem) * 16 / 9);
   }
 
   [data-live='open'] main {
@@ -370,10 +478,124 @@ h1 {
   }
 
   [data-live='open'] #player {
-    width: min(54 * var(--vw), (100 * var(--vh) - var(--safe-top) - 5rem) * 16 / 9);
+    width: var(--player-width);
   }
 
   [data-live='open'] #tower {
+    display: none;
+  }
+}
+
+/* 橫式畫面：聊天室在右側 */
+@media (min-width: 481px) and (min-aspect-ratio: 1001 / 1000) {
+  [data-chat='open'] {
+    --chat-width: min(20rem, 45vw);
+  }
+
+  #chat {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: calc(var(--chat-width) + var(--edge-right));
+    padding: var(--safe-top) var(--edge-right) 0 0;
+    border-left: 1px solid #2b6a68;
+  }
+
+  /* 欄位窄，暱稱自己一行，輸入框才夠寬 */
+  #chat #chat-name:not([hidden]) {
+    flex: 1 0 100%;
+    max-width: none;
+    min-height: 0;
+    text-align: left;
+  }
+
+  #chat-name::after {
+    content: '　改暱稱';
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  [data-chat='open'] #tower {
+    height: min(88 * var(--vh), 72 * var(--vw));
+  }
+}
+
+/* 手機橫放又開著影片：右側讓給影片，聊天室放到倒數下方 */
+@media (min-width: 481px) and (min-aspect-ratio: 1001 / 1000) and (min-height: 241px) and (max-height: 540px) {
+  [data-live='open'][data-chat='open'] {
+    --chat-width: 0px;
+  }
+
+  [data-live='open'][data-chat='open'] main {
+    grid-template: 0.5rem auto auto auto minmax(0, 1fr) / minmax(0, 1fr) var(--player-width);
+  }
+
+  [data-live='open'][data-chat='open'] #chat {
+    position: static;
+    grid-area: 5 / 1;
+    align-self: stretch;
+    width: auto;
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 1px solid #2b6a68;
+    border-bottom: 0;
+  }
+}
+
+/* 直式畫面，或手機鍵盤把畫面壓扁時：倒數縮小放在上面，聊天室填滿下方 */
+@media (min-width: 241px) and (max-aspect-ratio: 1 / 1), (min-width: 241px) and (max-width: 480px) and (min-height: 241px) {
+  [data-chat='open'] {
+    --row: min(30 * var(--vw), 19 * var(--vh));
+    --player-height: max(200px, min(50.6 * var(--vw), 32 * var(--vh)));
+  }
+
+  [data-chat='open'] main {
+    inset: calc(var(--safe-top) + 2 * var(--vh)) 5vw 0;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+  }
+
+  [data-chat='open'] :is(#units, #big) {
+    align-items: center;
+    height: var(--row);
+    margin: 0;
+  }
+
+  [data-chat='open'] #units {
+    font-size: min(0.7 * var(--row), 19 * var(--vw));
+  }
+
+  [data-chat='open'] #big {
+    font-size: var(--row);
+  }
+
+  [data-chat='open'] :is(.meta, .live-bar) {
+    justify-content: center;
+  }
+
+  [data-chat='open'] #chat {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    margin: 0.75rem -5vw 0;
+    border-top: 1px solid #2b6a68;
+  }
+
+  [data-chat='open'] :is(#tower, .live-note) {
+    display: none;
+  }
+}
+
+/* 小手機放不下影片和聊天室，先顯示聊天室；影片不會中斷 */
+@media (max-width: 480px) and (max-height: 540px) {
+  [data-chat='open'] #player {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) and (min-height: 241px) and (max-height: 400px) {
+  [data-chat='open'] :is(h1, .meta) {
     display: none;
   }
 }
@@ -382,6 +604,12 @@ h1 {
 @media (max-height: 240px), (max-width: 240px) {
   .meta,
   #live {
+    display: none;
+  }
+}
+
+@media (max-width: 240px), (max-width: 480px) and (max-height: 240px) {
+  [data-chat='open'] #chat {
     display: none;
   }
 }

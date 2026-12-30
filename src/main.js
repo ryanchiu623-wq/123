@@ -1,5 +1,6 @@
 import '@fontsource/big-shoulders-display/latin-700';
 import './style.css';
+import { createChat } from './chat.js';
 import { createClock } from './clock.js';
 import { FINAL_SECONDS, TARGET_MS, getState, msToNextTick } from './countdown.js';
 import { createFireworks } from './fireworks.js';
@@ -84,14 +85,25 @@ function renderLive(current) {
   const key = [liveMode, live.id, title].join();
   if (key !== liveKey) {
     liveKey = key;
-    document.body.dataset.live = liveMode;
-    $('live').hidden = liveMode === 'off';
+    document.documentElement.dataset.live = liveMode;
     $('live-button').textContent =
       liveMode === 'open' ? '隱藏直播' : inDiscord ? `在 YouTube 看${title}` : `看${title}`;
     if (liveMode === 'open') player.show(live.id, title);
     else player.hide();
   }
   if (liveMode === 'open' && current >= Date.parse(live.from)) player.nudge(live.id, title);
+}
+
+let chat;
+
+// 聊天室出錯只記錄下來，不能影響倒數
+function updateChat() {
+  try {
+    if (live.chat) chat ??= createChat(`${(apiBase || location.origin).replace(/^http/, 'ws')}/api/chat`);
+    chat?.setEnabled(Boolean(live.chat));
+  } catch (error) {
+    console.error('chat:', error);
+  }
 }
 
 let phase = null;
@@ -137,7 +149,11 @@ function render() {
 let syncTimer;
 async function sync() {
   clearTimeout(syncTimer);
-  loadLive().then(render); // 不等它，校時優先
+  // 不等它，校時優先
+  loadLive().then(() => {
+    render();
+    updateChat();
+  });
   const ok = await clock.sync();
   $('sync').textContent =
     previewShift !== null ? '預覽模式'

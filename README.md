@@ -1,6 +1,6 @@
 # 2027 跨年倒數 Discord Activity
 
-前端放在 GitHub Pages，時間 API 與 Discord Interaction 由 Cloudflare Worker 處理。
+前端放在 GitHub Pages，時間 API、聊天室與 Discord Interaction 由 Cloudflare Worker 處理。
 
 ## 本機開發
 
@@ -47,6 +47,17 @@ npm run dev:worker   # Worker
 
 網頁版會直接嵌入播放器，預設靜音。Discord 的 CSP 不允許嵌入 YouTube，所以 Activity 內是開啟 YouTube 的按鈕。
 有些影片的擁有者不允許嵌入，換網址後請用 `?preview=15` 確認播得出來。
+
+## 聊天室
+
+網頁和 Activity 共用同一間聊天室，不用登入，有網址的人都看得到、都能說話。
+每人兩秒一則、100 字以內，不能傳網址，只保留最近 50 則。
+
+- 管理：在 Discord 輸入 `/newyear-chat`，可以清空、關閉或開啟，頁面會立刻跟著變。只有應用程式擁有者能用。
+- 自動結束：時間到會關閉並刪除所有訊息，時間在 `wrangler.toml` 的 `CHAT_CLOSES_AT`。
+- 整個拿掉：把 `public/live.json` 的 `chat` 改成 `false`。
+
+訊息存在 Cloudflare Durable Object，在免費方案的額度內。連不上聊天室時頁面不會顯示它，倒數不受影響。
 
 ## 安全
 
